@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#A32D2D">
+<title>Meu ciclo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#F5F4EF;--card:#FFFFFF;--tx:#1F1E1D;--tx2:#5F5E5A;--bd:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.35);--neu:#ECEAE3;--okb:#EAF3DE;--okt:#27500A;--wab:#FAEEDA;--wat:#633806;--err:#A32D2D;--redb:#FCEBEB;--redt:#791F1F;--viob:#EEEDFE;--viot:#3C3489;--aqub:#E1F5EE;--aqut:#085041;--yelb:#FAEEDA;--yelt:#633806;--magb:#FBEAF0;--magt:#72243E}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#232322;--tx:#EDEDEC;--tx2:#A9A8A3;--bd:rgba(255,255,255,.12);--bd2:rgba(255,255,255,.4);--neu:#2C2C2A;--okb:#173404;--okt:#C0DD97;--wab:#412402;--wat:#FAC775;--err:#F09595;--redb:#501313;--redt:#F7C1C1;--viob:#26215C;--viot:#CECBF6;--aqub:#04342C;--aqut:#9FE1CB;--yelb:#412402;--yelt:#FAC775;--magb:#4B1528;--magt:#F4C0D1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 32px}
+h1{font-size:20px;font-weight:500;margin:8px 0 16px}
+p{margin:0}
+.cd{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+button,input,textarea{font:inherit;color:var(--tx)}
+button{background:transparent;border:1px solid var(--bd2);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:active{transform:scale(.98)}
+input,textarea{background:var(--card);border:1px solid var(--bd2);border-radius:8px;padding:8px;min-height:40px}
+.t2{color:var(--tx2)}
+.tt{font-weight:500;margin-bottom:10px}
+.bd{display:inline-block;font-size:11px;line-height:1.6;padding:0 8px;border-radius:8px}
+.bf{background:var(--okb);color:var(--okt)}
+.be{background:var(--wab);color:var(--wat)}
+.bn{background:var(--neu);color:var(--tx2)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cc{font-size:13px;height:38px;line-height:36px;border-radius:8px;border:1px solid transparent}
+.ch{font-size:13px;padding:6px 10px;margin:0 6px 6px 0;min-height:36px}
+.er{font-size:13px;color:var(--err);margin-top:4px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}
+.dt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.lg{margin-right:10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Meu ciclo</h1>
+
+<section class="cd">
+<p class="t2" style="font-size:13px">Hoje</p>
+<p id="st-day" style="font-size:22px;font-weight:500;margin-top:2px">Registre sua última menstruação</p>
+<p id="st-phase" class="t2" style="font-size:14px;margin-top:4px">As previsões aparecem depois do primeiro registro.</p>
+<div id="bar" style="margin:12px 0 4px"></div>
+<div id="st-pred" style="font-size:14px"></div>
+</section>
+
+<section class="cd">
+<p class="tt">Registrar menstruação</p>
+<div class="g2">
+<label class="t2" style="font-size:13px">Início<input type="date" id="in-s" style="width:100%;margin-top:4px"></label>
+<label class="t2" style="font-size:13px">Fim (se já acabou)<input type="date" id="in-e" style="width:100%;margin-top:4px"></label>
+</div>
+<p class="er" id="in-err"></p>
+<button id="btn-add" style="width:100%;margin-top:8px">Adicionar registro</button>
+</section>
+
+<section class="cd">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<button id="cal-prev" aria-label="Mês anterior">‹</button>
+<span id="cal-title" style="font-weight:500"></span>
+<button id="cal-next" aria-label="Próximo mês">›</button>
+</div>
+<div class="cg" id="cal"></div>
+<div class="t2" style="font-size:12px;margin-top:10px;line-height:2">
+<span class="lg"><span class="dt" style="background:#A32D2D"></span>Registrada</span>
+<span class="lg"><span class="dt" style="background:var(--redb);border:1px dashed #E24B4A"></span>Prevista</span>
+<span class="lg"><span class="dt" style="background:var(--viob)"></span>Janela fértil (est.)</span>
+<span class="lg"><span class="dt" style="border:2px solid #7F77DD"></span>Ovulação (est.)</span>
+<span class="lg" style="text-decoration:underline">Hoje</span>
+</div>
+</section>
+
+<div id="stats"></div>
+
+<section class="cd">
+<p class="tt">O que costuma mudar em cada fase</p>
+<div id="chips"></div>
+<div id="ph"></div>
+<p class="t2" style="font-size:12px;margin-top:12px;line-height:2"><span class="bd bf">Fato</span> verificável &nbsp;<span class="bd be">Estimativa</span> média de estudos &nbsp;<span class="bd bn">Não se sabe</span> sem evidência firme</p>
+</section>
+
+<section class="cd">
+<p class="tt" style="margin-bottom:4px">Seus registros</p>
+<div id="list"></div>
+</section>
+
+<section class="cd">
+<p class="tt" style="margin-bottom:4px">Backup</p>
+<p class="t2" style="font-size:13px;margin-bottom:10px">Os dados ficam só neste celular. Limpar os dados do Chrome apaga tudo, então faça backup de vez em quando.</p>
+<div class="g2">
+<button id="bk-file">Baixar arquivo</button>
+<button id="bk-open">Abrir arquivo</button>
+</div>
+<input type="file" id="bk-in" accept=".json,.txt,application/json,text/plain" hidden>
+<textarea id="bk" rows="3" style="width:100%;margin-top:8px;font-size:12px;font-family:monospace" placeholder="Ou cole aqui um código de backup"></textarea>
+<div class="g2" style="margin-top:8px">
+<button id="bk-exp">Copiar código</button>
+<button id="bk-imp">Carregar código</button>
+</div>
+<p class="er" id="bk-msg"></p>
+<label class="t2" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin-top:14px">Ciclo usado antes do 2º registro (dias)<input type="number" id="def" min="21" max="45" step="1" value="28" style="width:76px"></label>
+<p class="er" id="def-err"></p>
+<button id="btn-inst" hidden style="width:100%;margin-top:10px">Instalar no celular</button>
+</section>
+
+<p class="t2" style="font-size:12px;line-height:1.6">Ovulação estimada no dia (duração do ciclo − 14), a convenção dos apps de calendário. Não serve como método anticoncepcional.</p>
+</main>
+
+<script>
+const D=864e5,KEY='meu-ciclo-v1';
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const C={men:{n:'Menstrual',s:'#E24B4A',b:'--redb',t:'--redt'},fol:{n:'Folicular',s:'#1D9E75',b:'--aqub',t:'--aqut'},ovu:{n:'Ovulatória',s:'#7F77DD',b:'--viob',t:'--viot'},lut:{n:'Lútea',s:'#BA7517',b:'--yelb',t:'--yelt'},pre:{n:'Pré-menstrual',s:'#D4537E',b:'--magb',t:'--magt'}};
+const ORD=['men','fol','ovu','lut','pre'];
+const BC={f:'bf',e:'be',n:'bn'},BL={f:'Fato',e:'Estimativa',n:'Não se sabe'};
+const PH={
+men:[['Hormônios','f','Estrogênio e progesterona estão no nível mais baixo do ciclo. A queda deles no fim do ciclo anterior provoca o sangramento.'],['Corpo','f','A cólica vem de contrações do útero estimuladas por prostaglandinas, que também podem soltar o intestino.'],['Energia','e','Uma meta-análise viu desempenho físico levemente menor nestes dias, mas a diferença foi trivial e a evidência, de baixa qualidade.'],['Libido','n','Não encontrei um padrão médio confiável para estes dias. Vale observar o seu.'],['Humor','f','Os sintomas pré-menstruais costumam sumir pouco depois que o sangramento começa.'],['Atenção','f','Sangrar mais de 8 dias é considerado prolongado pela FIGO. Cólica que atrapalha a rotina merece avaliação médica.']],
+fol:[['Hormônios','f','O FSH estimula folículos nos ovários e o estrogênio sobe aos poucos. A progesterona continua baixa.'],['Energia','e','Tende a ser a fase de mais disposição, por exclusão: o cansaço se concentra na menstruação e no pré-menstrual. Não achei estudo que meça isso diretamente.'],['Libido','e','Em média, o desejo sobe junto com o estrogênio, rumo ao pico do meio do ciclo.'],['Apetite','e','Em média come-se menos aqui do que na fase lútea, mas os estudos não são unânimes.'],['Corpo','f','O muco cervical passa de seco ou pegajoso para mais úmido e cremoso.'],['Nota','f','Tecnicamente a fase folicular começa no dia 1. O app separa a menstruação só para facilitar.']],
+ovu:[['Hormônios','f','O estrogênio chega ao pico e dispara uma onda de LH, que provoca a liberação do óvulo.'],['Fertilidade','f','A janela fértil são os 5 dias antes da ovulação mais o próprio dia. O dia exato muda de um ciclo para outro, mesmo em ciclos regulares.'],['Libido','e','Estudos com dosagem hormonal diária encontraram, em média, um pico de desejo no meio do ciclo, ligado ao estrogênio alto.'],['Energia','e','Junto com a fase folicular, tende a ser o período de mais disposição. A evidência direta é fraca.'],['Apetite','e','Em média, a ingestão de comida cai perto da ovulação.'],['Corpo','f','Muco transparente, elástico e escorregadio, como clara de ovo. Algumas pessoas sentem dor leve de um lado do baixo-ventre.']],
+lut:[['Hormônios','f','O folículo que liberou o óvulo vira corpo lúteo e produz progesterona, o hormônio dominante desta fase.'],['Temperatura','f','A temperatura basal sobe cerca de 0,2 a 0,5 °C depois da ovulação e fica alta até perto da menstruação.'],['Libido','e','Em média cai em relação ao meio do ciclo. Nos estudos, a alta da progesterona explicou essa queda.'],['Apetite','e','Vários estudos acham maior ingestão de comida nesta fase; outros não encontram diferença clara.'],['Energia','n','Não encontrei um padrão médio consistente para esta parte do ciclo.'],['Corpo','f','O muco cervical fica mais espesso ou some, por efeito da progesterona.']],
+pre:[['Hormônios','f','Sem gravidez, o corpo lúteo regride: progesterona e estrogênio caem, a temperatura basal desce e a menstruação vem.'],['Sintomas','f','Podem aparecer inchaço, mamas sensíveis, irritabilidade, oscilação de humor, ansiedade, dificuldade de concentração e sono alterado.'],['Energia','e','Cansaço está entre os sintomas pré-menstruais mais relatados nos estudos.'],['Apetite','e','Vontade de comer certos alimentos é um sintoma pré-menstrual comum.'],['Libido','n','Não encontrei consenso sobre um padrão médio nestes dias.'],['Atenção','f','Sintomas fortes que atrapalham trabalho ou relações podem ser TDPM, que afeta cerca de 3% a 8% de quem menstrua e tem tratamento.']]
+};
+let ps=[],def=28,sel=null,today=0,calY=0,calM=0,dp=null;
+const g=id=>document.getElementById(id);
+const calcToday=()=>{const t=new Date();return Math.round(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/D);};
+const toN=v=>{if(!v)return null;const a=String(v).split('-').map(Number);if(a.length!==3||a.some(isNaN))return null;return Math.round(Date.UTC(a[0],a[1]-1,a[2])/D);};
+const toS=n=>new Date(n*D).toISOString().slice(0,10);
+const p2=x=>String(x).padStart(2,'0');
+const fmt=n=>{const d=new Date(n*D);return p2(d.getUTCDate())+'/'+p2(d.getUTCMonth()+1);};
+const fmtY=n=>fmt(n)+'/'+new Date(n*D).getUTCFullYear();
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const pl=(n,s,p)=>n+' '+(n===1?s:p);
+const tint=k=>'background:var('+C[k].b+');color:var('+C[k].t+')';
+const rel=n=>{const x=n-today;if(x===0)return'hoje';if(x===1)return'amanhã';if(x===-1)return'ontem';return x>0?'em '+x+' dias':'há '+(-x)+' dias';};
+const code=()=>JSON.stringify({v:1,c:def,p:ps.map(p=>[toS(p.s),p.e!=null?toS(p.e):null])});
+function parseCode(txt){const o=JSON.parse(txt);if(!o||!Array.isArray(o.p))throw 0;const arr=o.p.map(x=>{const s=toN(x[0]),e=x[1]?toN(x[1]):null;if(s==null||(x[1]&&e==null)||(e!=null&&e<s))throw 0;return{s:s,e:e};}).sort((a,b)=>a.s-b.s);return{arr:arr,c:o.c};}
+function save(){try{localStorage.setItem(KEY,code());}catch(_){}}
+function load(){try{const t=localStorage.getItem(KEY);if(!t)return;const o=parseCode(t);ps=o.arr;if(o.c>=21&&o.c<=45)def=Math.round(o.c);}catch(_){}}
+function model(){
+const n=ps.length;if(!n)return null;
+const cyc=[];for(let i=1;i<n;i++)cyc.push(ps[i].s-ps[i-1].s);
+const rec=cyc.slice(-6);
+const L=rec.length?Math.round(avg(rec)):def;
+const durs=ps.filter(p=>p.e!=null).map(p=>p.e-p.s+1);
+const P=durs.length?Math.round(avg(durs.slice(-6))):5;
+const last=ps[n-1],d=today-last.s+1;
+const ongoing=last.e==null&&d<=10;
+const Pc=last.e!=null?last.e-last.s+1:(ongoing?Math.max(d,P):P);
+return{n:n,cyc:cyc,rec:rec,L:L,durs:durs,P:P,last:last,d:d,ongoing:ongoing,Pc:Pc,O:L-14,late:d>L};
+}
+function phaseOf(k,L,Pc){
+const O=L-14,F1=O-5,F2=O+1;
+if(k<=Pc)return'men';
+if(O>=2&&k>=F1&&k<=F2)return'ovu';
+if(k<F1)return'fol';
+if(k>L-5)return'pre';
+return'lut';
+}
+function ranges(m){const r={};for(let k=1;k<=Math.max(m.L,m.Pc);k++){const p=phaseOf(k,m.L,m.Pc);if(!r[p])r[p]=[k,k];else r[p][1]=k;}return r;}
+function barHTML(m){
+const segs=[];let cur=null;
+for(let k=1;k<=m.L;k++){const p=phaseOf(k,m.L,m.Pc);if(cur&&cur.p===p)cur.w++;else{cur={p:p,w:1};segs.push(cur);}}
+const x=((Math.max(1,Math.min(m.d,m.L))-0.5)/m.L*100).toFixed(1);
+return '<div style="position:relative;padding-top:8px"><div style="display:flex;gap:2px;height:10px">'+segs.map(s=>'<div style="flex:'+s.w+';background:'+C[s.p].s+';border-radius:2px"></div>').join('')+'</div><div style="position:absolute;top:0;left:'+x+'%;width:2px;height:26px;margin-left:-1px;background:var(--tx);border-radius:1px"></div></div><div class="t2" style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>Dia 1</span><span>Dia '+m.L+'</span></div>';
+}
+function renderStatus(m){
+const sd=g('st-day'),sp=g('st-phase'),bar=g('bar'),pr=g('st-pred');
+if(!m){sd.textContent='Registre sua última menstruação';sp.textContent='As previsões aparecem depois do primeiro registro.';bar.innerHTML='';pr.innerHTML='';return;}
+sd.textContent='Dia '+m.d+' do ciclo';
+bar.innerHTML=barHTML(m);
+if(m.late){
+const x=m.d-m.L,since=today-(m.last.e!=null?m.last.e:m.last.s);
+sp.textContent='Passou '+pl(x,'dia','dias')+' da data estimada para a menstruação';
+pr.innerHTML='<p class="t2" style="font-size:13px;margin-top:8px;line-height:1.6">Variações de alguns dias entre ciclos são comuns. Se houver chance de gravidez, um teste de farmácia confirma.'+(since>=90?' Noventa dias ou mais sem menstruar merecem avaliação médica.':'')+'</p>';
+return;}
+const ph=phaseOf(m.d,m.L,m.Pc);
+sp.innerHTML='<span class="dt" style="background:'+C[ph].s+'"></span>Fase '+C[ph].n.toLowerCase()+(m.ongoing?' · menstruação em andamento':'');
+const s=m.last.s,nx=s+m.L,ov=s+m.O-1,fa=s+m.O-6,fb=s+m.O;
+const row=(a,b)=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--bd)"><span class="t2">'+a+'</span><span style="text-align:right">'+b+'</span></div>';
+let h=row('Próxima menstruação',fmt(nx)+' · '+rel(nx));
+if(m.O>=2){h+=row('Ovulação estimada',fmt(ov)+' · '+rel(ov));h+=row('Janela fértil estimada',fmt(fa)+' a '+fmt(fb));}
+h+='<p class="t2" style="font-size:12px;margin-top:8px;line-height:1.6"><span class="bd be" style="margin-right:6px">Estimativa</span>'+(m.rec.length?'Base: média '+(m.rec.length>1?'dos últimos '+m.rec.length+' ciclos':'do último ciclo')+'.':'Base: ciclo padrão de '+def+' dias até você registrar o próximo início.')+'</p>';
+pr.innerHTML=h;
+}
+function marks(m){
+const mk=new Map();if(!m)return mk;
+const set=(n,k)=>{const o=mk.get(n)||{};o[k]=1;mk.set(n,o);};
+const fert=(s,Lx)=>{const O=Lx-14;if(O<2)return;for(let d=O-5;d<=O+1;d++)if(d>=1)set(s+d-1,'f');set(s+O-1,'o');};
+ps.forEach((p,i)=>{
+const isLast=i===ps.length-1;
+const end=p.e!=null?p.e:(isLast&&m.ongoing?today:p.s+m.P-1);
+for(let n=p.s;n<=end;n++)set(n,'r');
+fert(p.s,isLast?m.L:ps[i+1].s-p.s);
+});
+if(!m.late)for(let k=1;k<=3;k++){const s=m.last.s+k*m.L;for(let j=0;j<m.P;j++)set(s+j,'p');fert(s,m.L);}
+return mk;
+}
+function renderCal(m){
+g('cal-title').textContent=MES[calM]+' de '+calY;
+const first=Math.round(Date.UTC(calY,calM,1)/D),dow=new Date(first*D).getUTCDay(),nd=new Date(Date.UTC(calY,calM+1,0)).getUTCDate(),mk=marks(m);
+let h=['D','S','T','Q','Q','S','S'].map(x=>'<div class="t2" style="font-size:12px">'+x+'</div>').join('');
+for(let i=0;i<dow;i++)h+='<div></div>';
+for(let i=0;i<nd;i++){
+const n=first+i,o=mk.get(n)||{};let st='';
+if(o.r)st='background:#A32D2D;color:#FFFFFF;';
+else if(o.p)st=tint('men')+';border:1px dashed #E24B4A;';
+else if(o.o)st=tint('ovu')+';border:2px solid #7F77DD;line-height:34px;';
+else if(o.f)st=tint('ovu')+';';
+if(n===today)st+='font-weight:500;text-decoration:underline;'+(st.indexOf('border')<0?'border:1px solid var(--bd2);':'');
+h+='<div class="cc" style="'+st+'">'+(i+1)+'</div>';}
+g('cal').innerHTML=h;
+}
+function renderStats(m){
+const el=g('stats');if(!m){el.innerHTML='';return;}
+const card=(l,v,s)=>'<div style="background:var(--neu);border-radius:8px;padding:14px"><p class="t2" style="font-size:13px">'+l+'</p><p style="font-size:24px;font-weight:500;margin-top:2px">'+v+'</p><p class="t2" style="font-size:12px;margin-top:2px">'+s+'</p></div>';
+const nd=Math.min(m.durs.length,6);
+let h='<div class="g2" style="gap:12px;margin-bottom:14px">'+card('Ciclo médio',m.L+' dias',m.rec.length?'base: '+pl(m.rec.length,'ciclo','ciclos'):'padrão, sem histórico')+card('Menstruação média',m.P+' dias',nd?'base: '+pl(nd,'registro','registros'):'padrão, sem fim registrado')+'</div>';
+const al=[],c12=m.cyc.slice(-12);
+if(c12.length>=2){const mn=Math.min.apply(null,c12),mx=Math.max.apply(null,c12),df=mx-mn;
+h+='<p class="t2" style="font-size:13px;margin-bottom:14px">Ciclo mais curto: '+mn+' dias · mais longo: '+mx+' dias · diferença: '+df+' dias</p>';
+if(df>9)al.push('Diferença de '+df+' dias entre o ciclo mais curto e o mais longo: acima do limite de regularidade da FIGO para qualquer idade.');
+else if(df>7)al.push('Diferença de '+df+' dias: a FIGO considera irregular entre 26 e 41 anos (limite de 7 dias) e regular entre 18 e 25 ou 42 e 45 anos (limite de 9).');}
+if(m.rec.length&&(m.L<24||m.L>38))al.push('Ciclo médio fora da faixa de referência da FIGO (24 a 38 dias). Vale conversar com um ginecologista.');
+if(m.durs.some(x=>x>8))al.push('Algum registro passou de 8 dias de sangramento, o que a FIGO considera prolongado.');
+if(al.length)h+='<div style="background:var(--wab);color:var(--wat);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:14px">'+al.map(a=>'<p style="margin:2px 0">'+a+'</p>').join('')+'</div>';
+el.innerHTML=h;
+}
+function renderPh(m){
+const cur=m&&!m.late?phaseOf(m.d,m.L,m.Pc):null;
+if(!sel)sel=cur||(m&&m.late?'pre':'men');
+g('chips').innerHTML=ORD.map(k=>'<button class="ch" data-k="'+k+'" style="'+(k===sel?tint(k)+';border-color:'+C[k].s:'')+'">'+C[k].n+(k===cur?' · agora':'')+'</button>').join('');
+let h='<div style="border-left:3px solid '+C[sel].s+';padding-left:12px;margin-top:6px">';
+if(m){const r=ranges(m)[sel];if(r){const a=r[0],b=r[1];h+='<p class="t2" style="font-size:13px;margin-bottom:4px">No seu ciclo atual: '+(a===b?'dia '+a+' ('+fmt(m.last.s+a-1)+')':'dias '+a+' a '+b+' ('+fmt(m.last.s+a-1)+' a '+fmt(m.last.s+b-1)+')')+'</p>';}}
+PH[sel].forEach(x=>{h+='<div style="font-size:14px;line-height:1.55;padding:8px 0;border-top:1px solid var(--bd)"><div style="margin-bottom:2px"><span style="font-weight:500">'+x[0]+'</span> <span class="bd '+BC[x[1]]+'" style="margin-left:6px">'+BL[x[1]]+'</span></div>'+x[2]+'</div>';});
+g('ph').innerHTML=h+'</div>';
+}
+function renderList(){
+const el=g('list');
+if(!ps.length){el.innerHTML='<p class="t2" style="font-size:13px;margin-top:4px">Nenhum registro ainda.</p>';return;}
+let h='';
+for(let i=ps.length-1;i>=0;i--){const p=ps[i];
+const info=p.e!=null?fmtY(p.s)+' a '+fmt(p.e)+' · '+pl(p.e-p.s+1,'dia','dias'):fmtY(p.s)+' · fim não informado';
+h+='<div class="rw"><span>'+info+'</span><button data-del="'+i+'" style="flex-shrink:0">Excluir</button></div>';
+if(p.e==null)h+='<div style="display:flex;gap:8px;align-items:center;padding-bottom:8px"><input type="date" id="fe-'+i+'" min="'+toS(p.s)+'" max="'+toS(today)+'" style="flex:1;min-width:0"><button data-end="'+i+'" style="flex-shrink:0">Salvar fim</button></div>';}
+el.innerHTML=h+'<p class="er" id="list-err"></p>';
+}
+function renderAll(){today=calcToday();g('in-s').max=toS(today);g('in-e').max=toS(today);g('def').value=def;const m=model();renderStatus(m);renderCal(m);renderStats(m);renderPh(m);renderList();}
+function commit(){save();renderAll();}
+const msg=(t,bad)=>{const el=g('bk-msg');el.style.color=bad?'var(--err)':'var(--tx2)';el.textContent=t;};
+function importText(txt){
+let o;try{o=parseCode(String(txt).trim());}catch(_){msg('Código ou arquivo inválido.',true);return;}
+if(ps.length&&!confirm('Substituir seus registros atuais pelos do backup?'))return;
+ps=o.arr;if(o.c>=21&&o.c<=45)def=Math.round(o.c);sel=null;commit();msg(pl(ps.length,'registro carregado','registros carregados')+'.');
+}
+g('btn-add').onclick=()=>{
+const s=toN(g('in-s').value),e=toN(g('in-e').value),er=g('in-err');
+if(s==null){er.textContent='Informe a data de início.';return;}
+if(s>today){er.textContent='O início não pode ser uma data futura.';return;}
+if(e!=null&&e<s){er.textContent='O fim precisa ser no mesmo dia ou depois do início.';return;}
+if(e!=null&&e>today){er.textContent='O fim não pode ser uma data futura.';return;}
+if(e!=null&&e-s>30){er.textContent='Mais de 30 dias entre início e fim. Confira as datas.';return;}
+const ee=e!=null?e:s;
+if(ps.some(p=>s<=(p.e!=null?p.e:p.s)&&ee>=p.s)){er.textContent='Já existe um registro nessas datas.';return;}
+er.textContent='';ps.push({s:s,e:e});ps.sort((a,b)=>a.s-b.s);g('in-s').value='';g('in-e').value='';sel=null;commit();
+};
+['in-s','in-e'].forEach(id=>g(id).addEventListener('input',()=>{g('in-err').textContent='';}));
+g('cal-prev').onclick=()=>{calM--;if(calM<0){calM=11;calY--;}renderCal(model());};
+g('cal-next').onclick=()=>{calM++;if(calM>11){calM=0;calY++;}renderCal(model());};
+g('chips').onclick=ev=>{const b=ev.target.closest('[data-k]');if(!b)return;sel=b.dataset.k;renderPh(model());};
+g('list').onclick=ev=>{
+const del=ev.target.closest('[data-del]'),end=ev.target.closest('[data-end]');
+if(del){const i=+del.dataset.del;if(del.dataset.armed==='1'){ps.splice(i,1);sel=null;commit();}else{del.dataset.armed='1';del.textContent='Confirmar';}return;}
+if(end){const i=+end.dataset.end,er=g('list-err'),p=ps[i],v=toN(g('fe-'+i).value);
+if(v==null){er.textContent='Escolha a data do fim.';return;}
+if(v<p.s){er.textContent='O fim precisa ser no mesmo dia ou depois do início.';return;}
+if(v>today){er.textContent='O fim não pode ser uma data futura.';return;}
+if(v-p.s>30){er.textContent='Mais de 30 dias entre início e fim. Confira as datas.';return;}
+const nx=ps[i+1];if(nx&&v>=nx.s){er.textContent='O fim passa do início do registro seguinte.';return;}
+p.e=v;commit();}
+};
+g('list').addEventListener('input',()=>{const er=g('list-err');if(er)er.textContent='';});
+g('bk-file').onclick=()=>{
+if(!ps.length){msg('Adicione um registro antes de fazer backup.',true);return;}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code()],{type:'application/json'}));a.download='meu-ciclo-backup-'+toS(today)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);msg('Arquivo de backup baixado.');
+};
+g('bk-open').onclick=()=>g('bk-in').click();
+g('bk-in').onchange=()=>{const f=g('bk-in').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{importText(r.result);g('bk-in').value='';};r.readAsText(f);};
+g('bk-exp').onclick=()=>{
+if(!ps.length){msg('Adicione um registro antes de fazer backup.',true);return;}
+const c=code(),ta=g('bk');ta.value=c;
+const manual=()=>{ta.focus();ta.select();msg('Código gerado acima. Selecione e copie.');};
+try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(()=>msg('Código copiado. Guarde em um lugar seguro.'),manual);else manual();}catch(_){manual();}
+};
+g('bk-imp').onclick=()=>importText(g('bk').value);
+g('bk').addEventListener('input',()=>msg(''));
+g('def').addEventListener('change',()=>{const v=Math.round(Number(g('def').value)),er=g('def-err');if(!(v>=21&&v<=45)){er.textContent='Use um valor entre 21 e 45 dias.';return;}er.textContent='';def=v;commit();});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;g('btn-inst').hidden=false;});
+window.addEventListener('appinstalled',()=>{g('btn-inst').hidden=true;});
+g('btn-inst').onclick=()=>{if(!dp)return;dp.prompt();dp=null;g('btn-inst').hidden=true;};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll();});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(_){}
+const t0=new Date();calY=t0.getFullYear();calM=t0.getMonth();
+load();renderAll();
+</script>
+</body>
+</html>
